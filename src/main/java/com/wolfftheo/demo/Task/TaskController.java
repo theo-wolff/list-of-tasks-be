@@ -20,23 +20,23 @@ public class TaskController {
     private TaskService taskService;
 
     @GetMapping("/tasks")
-    public ResponseEntity<List<Task>> getAllTasks(@RequestParam(required = false) Boolean isDone) {
+    public ResponseEntity<TaskDTO> getAllTasks(@RequestParam(required = false) Boolean isDone) {
         if (isDone == null) {
-            return new ResponseEntity<>(taskService.getAllTasks(), HttpStatus.OK);
+            return new ResponseEntity<TaskDTO>(taskService.getAllTasks(), HttpStatus.OK);
         } else if (isDone) {
-            return new ResponseEntity<>(taskService.getAllTasksDone(), HttpStatus.OK);
+            return new ResponseEntity<TaskDTO>(taskService.getAllTasksDone(), HttpStatus.OK);
         } else {
-            return new ResponseEntity<>(taskService.getAllTasksNotDone(), HttpStatus.OK);
+            return new ResponseEntity<TaskDTO>(taskService.getAllTasksNotDone(), HttpStatus.OK);
         }
     }
 
     @PostMapping("/tasks")
     public ResponseEntity<Task> createTask(@RequestBody Task body){
         return new ResponseEntity<Task>(taskService.createTask(body), HttpStatus.CREATED);
+    }    
+
+    @GetMapping("/tasks/title")
+    public ResponseEntity<TaskDTO> getAllTasksSortedByTitle(@RequestParam boolean isDsc){
+        return new ResponseEntity<TaskDTO>(taskService.getTasksSortedByTitle(isDsc), HttpStatus.OK);
     }
-
-    
-
-
-    
 }

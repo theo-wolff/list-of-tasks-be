@@ -1,5 +1,6 @@
 package com.wolfftheo.demo.Task;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
@@ -13,24 +14,37 @@ public class TaskService {
     @Autowired
     private TaskRepository taskRepository;
 
-    List<Task> getAllTasks(){
-        return taskRepository.findAll();
+    TaskDTO getAllTasks(){
+        return new TaskDTO(taskRepository.findAll());
     }
 
     Task createTask(Task task){
         return taskRepository.save(task);
     }
 
-    List<Task> getAllTasksDone(){
-        return taskRepository.findAll().stream()
+    TaskDTO getAllTasksDone(){
+        return new TaskDTO(taskRepository.findAll().stream()
             .filter(task -> task.isDone())
-            .collect(Collectors.toList());
+            .collect(Collectors.toList()));
     }
 
-    List<Task> getAllTasksNotDone(){
-        return taskRepository.findAll().stream()
+    TaskDTO getAllTasksNotDone(){
+        return new TaskDTO(taskRepository.findAll().stream()
             .filter(task -> !task.isDone())
-            .collect(Collectors.toList());
+            .collect(Collectors.toList()));
+    }
+
+    TaskDTO getTasksSortedByTitle(boolean isDsc){
+        return new TaskDTO(taskRepository.findAll().stream()
+            .sorted(Comparator.comparing(Task::getTitle, 
+                (t1, t2) -> {
+                    if(isDsc){
+                        return t2.compareTo(t1);
+                    } else {
+                        return t1.compareTo(t2);
+                    }
+                }))
+            .collect(Collectors.toList()));
     }
 
 }

@@ -13,9 +13,9 @@ public class TaskRepository {
     TaskRepository(){
         tasks = new ArrayList<>();
         tasks.add(new Task(0, "Task 1" ,false));
-        tasks.add(new Task(1, "Task 2" ,true));
-        tasks.add(new Task(2, "Task 3" ,false));
         tasks.add(new Task(3, "Task 4" ,true));
+        tasks.add(new Task(2, "Task 3" ,false));
+        tasks.add(new Task(1, "Task 2" ,true));
     }
 
     List<Task> findAll(){
