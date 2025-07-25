@@ -9,12 +9,18 @@ public class Task {
     private boolean done;
 
     Task() {}
-    Task(int id, String title, boolean done) {
+    Task(String title) {
+        this.id = 0;
+        this.title = title;
+        this.done = false;
+    }
+
+    Task(int id, String title, boolean done){
         this.id = id;
         this.title = title;
         this.done = done;
     }
-    
+
     public int getId() {
         return id;
     }
