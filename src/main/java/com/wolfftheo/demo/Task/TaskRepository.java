@@ -28,6 +28,13 @@ public class TaskRepository {
         return task;
     }
 
+    void deleteById(int taskId)  {
+        if(!tasks.stream().anyMatch(task -> task.getId() == taskId)){
+            throw new IllegalArgumentException("Task with id " + taskId + " not found");
+        }
+        tasks.removeIf(task -> task.getId() == taskId);
+    }
+
     private int maxId(){
         return tasks.stream()
             .map(Task::getId)

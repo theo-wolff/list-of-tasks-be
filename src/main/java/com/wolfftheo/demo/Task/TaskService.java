@@ -47,4 +47,8 @@ public class TaskService {
             .collect(Collectors.toList()));
     }
 
+    void deleteTask(int taskId) throws IllegalArgumentException {
+        taskRepository.deleteById(taskId);
+    }
+
 }
