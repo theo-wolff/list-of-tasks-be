@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.wolfftheo.demo.Exceptions.TaskAlreadyFoundException;
+import com.wolfftheo.demo.Exceptions.TaskNotFoundException;
+
 @RestController
 @RequestMapping("/api")
 public class TaskController {
@@ -22,18 +25,13 @@ public class TaskController {
     private TaskService taskService;
 
     @GetMapping("/tasks")
-    public ResponseEntity<TaskDTO> getAllTasks(@RequestParam(required = false) Boolean isDone) {
-        if (isDone == null) {
-            return new ResponseEntity<TaskDTO>(taskService.getAllTasks(), HttpStatus.OK);
-        } else if (isDone) {
-            return new ResponseEntity<TaskDTO>(taskService.getAllTasksDone(), HttpStatus.OK);
-        } else {
-            return new ResponseEntity<TaskDTO>(taskService.getAllTasksNotDone(), HttpStatus.OK);
-        }
+    public ResponseEntity<TaskDTO> getAllTasks(@RequestParam(required = false) Boolean isDone, 
+            @RequestParam(required = false) String isDsc) {
+        return new ResponseEntity<TaskDTO>(taskService.getAllTasks(isDone, isDsc), HttpStatus.OK);
     }
 
     @PostMapping("/tasks")
-    public ResponseEntity<Task> createTask(@RequestBody Task body){
+    public ResponseEntity<Task> createTask(@RequestBody Task body) throws TaskAlreadyFoundException {
         return new ResponseEntity<Task>(taskService.createTask(body), HttpStatus.CREATED);
     }    
 
@@ -43,12 +41,8 @@ public class TaskController {
     }
 
     @DeleteMapping("/tasks/{taskId}")
-    public ResponseEntity<Void> deleteTask(@PathVariable int taskId) throws IllegalArgumentException {
-        try{
+    public ResponseEntity<Void> deleteTask(@PathVariable int taskId) throws TaskNotFoundException {
             taskService.deleteTask(taskId);
-            return new ResponseEntity<Void>(HttpStatus.NO_CONTENT);
-        } catch (IllegalArgumentException e) {
-            return new ResponseEntity<Void>(HttpStatus.NOT_FOUND);
-        }
+            return new ResponseEntity<Void>(HttpStatus.NO_CONTENT);        
     }
 }

@@ -5,6 +5,9 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
+import com.wolfftheo.demo.Exceptions.TaskAlreadyFoundException;
+import com.wolfftheo.demo.Exceptions.TaskNotFoundException;
+
 @Component
 public class TaskRepository {
     
@@ -22,15 +25,18 @@ public class TaskRepository {
         return tasks;
     }
 
-    Task save(Task task){
+    Task save(Task task) throws TaskAlreadyFoundException {
+        if(tasks.stream().anyMatch(t -> t.getTitle().equals(task.getTitle()))){
+            throw new TaskAlreadyFoundException("Task with title " + task.getTitle() + " already exists.");
+        }
         task.setId(maxId() + 1);
         this.tasks.add(task);
         return task;
     }
 
-    void deleteById(int taskId)  {
+    void deleteById(int taskId)  throws TaskNotFoundException {
         if(!tasks.stream().anyMatch(task -> task.getId() == taskId)){
-            throw new IllegalArgumentException("Task with id " + taskId + " not found");
+            throw new TaskNotFoundException("Task with ID " + taskId + " not found.");
         }
         tasks.removeIf(task -> task.getId() == taskId);
     }
