@@ -5,7 +5,8 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
-import com.wolfftheo.demo.Exceptions.TaskAlreadyFoundException;
+import com.wolfftheo.demo.Exceptions.ErrorEnum;
+import com.wolfftheo.demo.Exceptions.TaskAlreadyCreatedException;
 import com.wolfftheo.demo.Exceptions.TaskNotFoundException;
 
 @Component
@@ -21,24 +22,33 @@ public class TaskRepository {
         tasks.add(new Task(1, "Task 2" ,true));
     }
 
-    List<Task> findAll(){
+    public List<Task> findAll(){
         return tasks;
     }
 
-    Task save(Task task) throws TaskAlreadyFoundException {
+    public Task save(Task task) throws TaskAlreadyCreatedException {
         if(tasks.stream().anyMatch(t -> t.getTitle().equals(task.getTitle()))){
-            throw new TaskAlreadyFoundException("Task with title " + task.getTitle() + " already exists.");
+            throw new TaskAlreadyCreatedException("Task with title " + task.getTitle() + " already exists.");
         }
         task.setId(maxId() + 1);
         this.tasks.add(task);
         return task;
     }
 
-    void deleteById(int taskId)  throws TaskNotFoundException {
+    public void deleteById(int taskId)  throws TaskNotFoundException {
         if(!tasks.stream().anyMatch(task -> task.getId() == taskId)){
             throw new TaskNotFoundException("Task with ID " + taskId + " not found.");
         }
         tasks.removeIf(task -> task.getId() == taskId);
+    }
+
+    public Task editTask(int taskId, Task task) throws TaskNotFoundException {
+        Task newTask = tasks.stream()
+            .filter(t -> t.getId() == taskId)
+            .findFirst()
+            .orElseThrow(() -> new TaskNotFoundException("Task with ID " + taskId + " not found."));
+        newTask.setDone(task.isDone());
+        return newTask;
     }
 
     private int maxId(){
@@ -47,4 +57,5 @@ public class TaskRepository {
             .reduce(Integer::max)
             .orElse(0);
     }
+
 }

@@ -9,12 +9,13 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.wolfftheo.demo.Exceptions.TaskAlreadyFoundException;
+import com.wolfftheo.demo.Exceptions.TaskAlreadyCreatedException;
 import com.wolfftheo.demo.Exceptions.TaskNotFoundException;
 
 @RestController
@@ -31,18 +32,19 @@ public class TaskController {
     }
 
     @PostMapping("/tasks")
-    public ResponseEntity<Task> createTask(@RequestBody Task body) throws TaskAlreadyFoundException {
+    public ResponseEntity<Task> createTask(@RequestBody Task body) throws TaskAlreadyCreatedException {
         return new ResponseEntity<Task>(taskService.createTask(body), HttpStatus.CREATED);
     }    
-
-    @GetMapping("/tasks/title")
-    public ResponseEntity<TaskDTO> getAllTasksSortedByTitle(@RequestParam boolean isDsc){
-        return new ResponseEntity<TaskDTO>(taskService.getTasksSortedByTitle(isDsc), HttpStatus.OK);
-    }
 
     @DeleteMapping("/tasks/{taskId}")
     public ResponseEntity<Void> deleteTask(@PathVariable int taskId) throws TaskNotFoundException {
             taskService.deleteTask(taskId);
             return new ResponseEntity<Void>(HttpStatus.NO_CONTENT);        
+    }
+
+    @PutMapping("/tasks/{taskId}")
+    public ResponseEntity<Task> updateTask(@PathVariable int taskId, @RequestBody Task body) 
+            throws TaskNotFoundException {
+        return new ResponseEntity<Task>(taskService.updateTask(taskId, body), HttpStatus.OK);
     }
 }

@@ -1,9 +1,9 @@
 package com.wolfftheo.demo.Exceptions;
 
-public class TaskAlreadyFoundException extends RuntimeException {
+public class TaskAlreadyCreatedException extends RuntimeException {
     private String message;
 
-    public TaskAlreadyFoundException(String message) {
+    public TaskAlreadyCreatedException(String message) {
         this.message = message;
     }
 

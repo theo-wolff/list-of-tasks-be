@@ -18,8 +18,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
     }
 
-    @ExceptionHandler(TaskAlreadyFoundException.class)
-    public ResponseEntity<Error> handleTaskAlreadyFoundException(TaskAlreadyFoundException ex) {
+    @ExceptionHandler(TaskAlreadyCreatedException.class)
+    public ResponseEntity<Error> handleTaskAlreadyFoundException(TaskAlreadyCreatedException ex) {
         Error error = new Error(ErrorEnum.TASK_NOT_FOUND, ex.getMessage());
         return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }

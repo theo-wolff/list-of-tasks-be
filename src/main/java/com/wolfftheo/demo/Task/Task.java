@@ -15,7 +15,7 @@ public class Task {
         this.done = false;
     }
 
-    Task(int id, String title, boolean done){
+    public Task(int id, String title, boolean done){
         this.id = id;
         this.title = title;
         this.done = done;
