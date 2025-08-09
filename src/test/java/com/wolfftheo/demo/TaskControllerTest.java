@@ -1,6 +1,11 @@
 package com.wolfftheo.demo;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 import java.util.List;
 
@@ -49,14 +54,63 @@ public class TaskControllerTest {
             new Task(2, "Task 2", true)
         );
 
-        given(taskService.getAllTasks(null, "default")).willReturn(new TaskDTO(allTasks));
+        given(taskService.getAllTasks(null, null)).willReturn(new TaskDTO(allTasks));
         
         ResultActions response = mockMvc.perform(get("/api/tasks"));
 
-        System.out.println("Response: " + response.andReturn().getResponse().getContentAsString());
-
+        verify(taskService, times(1)).getAllTasks(null, null);
         response.andExpect(status().isOk())
-            .andExpect(jsonPath("$.tasks", is(1)));
+            .andExpect(jsonPath("$.tasks[0].id", is(1)))
+            .andExpect(jsonPath("$.tasks[0].title", is("Task 1")))
+            .andExpect(jsonPath("$.tasks[0].done", is(false)))
+            .andExpect(jsonPath("$.tasks[1].id", is(2)))
+            .andExpect(jsonPath("$.tasks[1].title", is("Task 2")))
+            .andExpect(jsonPath("$.tasks[1].done", is(true)));
+    }
+
+
+    @Test
+    public void testCreateTask() throws Exception {
+        Task newTask = new Task(3, "Task 3", false);
+        given(taskService.createTask(any())).willReturn(newTask);
+
+        ResultActions response = mockMvc.perform(post("/api/tasks")
+            .contentType("application/json")
+            .content(objectMapper.writeValueAsString(newTask)));
+
+        verify(taskService, times(1)).createTask(any());
+        response.andExpect(status().isCreated())
+            .andExpect(jsonPath("$.id", is(3)))
+            .andExpect(jsonPath("$.title", is("Task 3")))
+            .andExpect(jsonPath("$.done", is(false)));
+    }
+
+    @Test
+    public void testDeleteTask() throws Exception {
+        int taskId = 1;
+        doNothing().when(taskService).deleteTask(taskId);
+
+        ResultActions response = mockMvc.perform(delete("/api/tasks/{taskId}", taskId));
+
+        verify(taskService, times(1)).deleteTask(taskId);
+        response.andExpect(status().isNoContent());
+    }
+
+    @Test
+    public void testUpdateTask() throws Exception {
+        int taskId = 1;
+        Task updatedTask = new Task(taskId, "Updated Task", true);
+        given(taskService.updateTask(anyInt(), any())).willReturn(updatedTask);
+
+        ResultActions response = mockMvc.perform(put("/api/tasks/{taskId}", taskId)
+            .contentType("application/json")
+            .content(objectMapper.writeValueAsString(updatedTask)));
+
+        verify(taskService, times(1)).updateTask(anyInt(), any());
+        response.andExpect(status().isOk())
+            .andExpect(jsonPath("$.id", is(taskId)))
+            .andExpect(jsonPath("$.title", is("Updated Task")))
+            .andExpect(jsonPath("$.done", is(true)));
     }
     
 }
